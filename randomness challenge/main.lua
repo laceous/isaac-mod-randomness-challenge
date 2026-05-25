@@ -324,6 +324,17 @@ function mod:onNewRoom()
       end
     end
   end
+  
+  -- fix going to hush from mother in latest rep+ patch
+  -- move us to the correct stage type so everything looks blue
+  if REPENTANCE_PLUS and not REPENTOGON then
+    if stage == LevelStage.STAGE4_3 and mod:isRepentanceStageType() and
+       roomDesc.GridIndex == level:GetStartingRoomIndex() and currentDimension == 0 and
+       room:IsFirstVisit()
+    then
+      Isaac.ExecuteCommand('stage 9')
+    end
+  end
 end
 
 function mod:onUpdate()
@@ -486,6 +497,7 @@ function mod:onPlayerInit(player)
   end
   
   -- eden is setup as the default template, eden is excluded from the random options
+  -- this seems to give us random luck stats on game start (todo: fix?)
   -- not using isaac because it becomes a problem on continue
   if player:GetPlayerType() ~= PlayerType.PLAYER_EDEN then
     return
@@ -950,12 +962,26 @@ function mod:updateCorpseStage()
   if mod:isRepentanceStageType() and (stage == LevelStage.STAGE4_2 or (mod:isCurseOfTheLabyrinth() and stage == LevelStage.STAGE4_1)) and
      roomDesc.GridIndex ~= GridRooms.ROOM_BLUE_WOOM_IDX and not room:IsCurrentRoomLastBoss() and mod:isTakingTrapdoor()
   then
-    if mod:hasMoreStagesToGo() and not mod.state.endingBoss.hush then
-      -- code inspired from runs continue past mother mod
-      level:SetStage(stage, StageType.STAGETYPE_ORIGINAL) -- STAGETYPE_WOTL / STAGETYPE_AFTERBIRTH, needed if we want to go to satan or isaac after mother
+    if mod:hasMoreStagesToGo() then
+      if mod.state.endingBoss.hush then
+        -- fix going to hush from mother in latest rep+ patch
+        -- this seems to put us into stage 4-3, but incorrectly keeps us on the repentance path, we'll fix that later
+        if REPENTANCE_PLUS and not REPENTOGON then
+          level:SetStage(stage, StageType.STAGETYPE_ORIGINAL)
+          game:SetStateFlag(GameStateFlag.STATE_SECRET_PATH, true)
+        end
+      else
+        -- code inspired from runs continue past mother mod
+        level:SetStage(stage, StageType.STAGETYPE_ORIGINAL) -- STAGETYPE_WOTL / STAGETYPE_AFTERBIRTH, needed if we want to go to satan or isaac after mother
+      end
     elseif stage == LevelStage.STAGE4_1 then
-      -- the default after corpse 2 is to go to hush, however going down a trapdoor from corpse xl causes a crash, tell the game we were on corpse 2 which will take us to hush
-      level:SetStage(LevelStage.STAGE4_2, stageType)
+      if REPENTANCE_PLUS and not REPENTOGON then
+        level:SetStage(LevelStage.STAGE4_2, StageType.STAGETYPE_ORIGINAL)
+        game:SetStateFlag(GameStateFlag.STATE_SECRET_PATH, true)
+      else
+        -- the default after corpse 2 is to go to hush, however going down a trapdoor from corpse xl causes a crash, tell the game we were on corpse 2 which will take us to hush
+        level:SetStage(LevelStage.STAGE4_2, stageType)
+      end
     end
   end
 end
