@@ -497,7 +497,6 @@ function mod:onPlayerInit(player)
   end
   
   -- eden is setup as the default template, eden is excluded from the random options
-  -- this seems to give us random luck stats on game start (todo: fix?)
   -- not using isaac because it becomes a problem on continue
   if player:GetPlayerType() ~= PlayerType.PLAYER_EDEN then
     return
@@ -579,6 +578,11 @@ function mod:choosePlayerType(player, useRegularPlayerTypes, useTaintedPlayerTyp
 end
 
 function mod:changePlayerType(player, playerType)
+  if REPENTOGON then
+    -- for some reason, eden luck hangs around even after changing player type
+    player:SetEdenLuck(0)
+  end
+  
   player:ChangePlayerType(playerType.player)
   
   mod:clearHearts(player)
