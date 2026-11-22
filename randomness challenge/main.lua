@@ -667,7 +667,7 @@ function mod:getKeyboardSum()
   }
   
   local sum = 0
-  local keyboard = 0
+  local keyboard = (REPENTANCE_PLUS and not REPENTOGON) and -2 or 0
   
   for key, val in pairs(keys) do
     if Input.IsButtonPressed(key, keyboard) then
@@ -679,7 +679,7 @@ function mod:getKeyboardSum()
 end
 
 function mod:isTaintedKeyboardModifier()
-  local keyboard = 0
+  local keyboard = (REPENTANCE_PLUS and not REPENTOGON) and -2 or 0
   return Input.IsButtonPressed(Keyboard.KEY_T, keyboard)
 end
 
