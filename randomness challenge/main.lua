@@ -367,7 +367,15 @@ function mod:onRender()
   
   for i = 0, game:GetNumPlayers() - 1 do
     local player = game:GetPlayer(i)
-    if Input.IsActionTriggered(ButtonAction.ACTION_MAP, player.ControllerIndex) then
+    local controller = player.ControllerIndex
+    if REPENTANCE_PLUS and not REPENTOGON then
+      if controller == 0x100000000 - 2 then
+        controller = -2 -- normalize keyboard
+      elseif controller >= 0 then
+        controller = controller + 1 -- sync up ControllerIndex and Input
+      end
+    end
+    if Input.IsActionTriggered(ButtonAction.ACTION_MAP, controller) then
       mod.showName = true
       break
     end
